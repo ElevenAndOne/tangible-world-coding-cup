@@ -1,8 +1,16 @@
 ---
 const navLinkClass =
-  "navbar-link inline-block px-2 py-2 text-sm font-medium text-ink motion-safe:transition-colors motion-safe:duration-150 hover:text-teal landscape:w-full landscape:px-0 landscape:py-2.5 landscape:text-center";
+  "navbar-link inline-block whitespace-nowrap px-2 py-2 text-sm font-medium text-ink motion-safe:transition-colors motion-safe:duration-150 hover:text-teal aria-[current=page]:text-teal landscape:w-full landscape:px-0 landscape:py-2.5 landscape:text-center";
 const homeAnchor = (id: string) =>
   `${Astro.url.pathname === "/" ? "" : "/"}#${id}`;
+
+// Separate pages (not homepage sections), listed after the divider.
+const pageLinks = [
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/communications", label: "Communications" },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => currentPath === href;
 ---
 
 <header class="sticky top-0 z-50 w-full bg-ice">
@@ -38,8 +46,9 @@ const homeAnchor = (id: string) =>
       </svg>
     </a>
 
-    <!-- Desktop navigation -->
-    <nav aria-label="Primary" class="tablet:hidden">
+    <!-- Desktop navigation. With the Leaderboard and Communications links the
+         bar needs about 1180px, so narrower screens use the menu button. -->
+    <nav aria-label="Primary" class="max-[1200px]:hidden">
       <ul class="flex list-none items-center gap-1">
         <li><a href={homeAnchor("race-times")} class={navLinkClass}>When we race</a></li>
         <li><a href={homeAnchor("how-it-works")} class={navLinkClass}>How it works</a></li>
@@ -47,6 +56,11 @@ const homeAnchor = (id: string) =>
         <li><a href={homeAnchor("things-to-know")} class={navLinkClass}>Things to know</a></li>
         <li><a href={homeAnchor("get-started")} class={navLinkClass}>Get started</a></li>
         <li aria-hidden="true"><span class="mx-2 inline-block h-[22px] w-px bg-[#E4EBF3]"></span></li>
+        {pageLinks.map(({ href, label }) => (
+          <li>
+            <a href={href} class={navLinkClass} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+          </li>
+        ))}
         <li>
           <a
             href="mailto:info@levafoundation.org"
@@ -56,7 +70,7 @@ const homeAnchor = (id: string) =>
         <li>
           <a
             href="https://form.jotform.com/262253513708051"
-            class="ml-2 inline-block rounded-full bg-cyan px-6 py-2.5 text-sm font-semibold text-ice motion-safe:transition-transform motion-safe:duration-200 hover:motion-safe:-translate-y-0.5"
+            class="ml-2 inline-block whitespace-nowrap rounded-full bg-cyan px-6 py-2.5 text-sm font-semibold text-ice motion-safe:transition-transform motion-safe:duration-200 hover:motion-safe:-translate-y-0.5"
             >Join now</a
           >
         </li>
@@ -67,7 +81,7 @@ const homeAnchor = (id: string) =>
     <button
       id="nav-toggle"
       type="button"
-      class="hidden items-center justify-center rounded-lg p-2 text-ink tablet:flex"
+      class="hidden items-center justify-center rounded-lg p-2 text-ink max-[1200px]:flex"
       aria-expanded="false"
       aria-controls="mobile-nav"
       aria-label="Toggle menu"
@@ -98,11 +112,16 @@ const homeAnchor = (id: string) =>
       <li class="w-full"><a href={homeAnchor("things-to-know")} class={navLinkClass}>Things to know</a></li>
       <li class="w-full"><a href={homeAnchor("get-started")} class={navLinkClass}>Get started</a></li>
       <li class="my-1 h-px w-full bg-mist" aria-hidden="true"></li>
+      {pageLinks.map(({ href, label }) => (
+        <li class="w-full">
+          <a href={href} class={navLinkClass} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+        </li>
+      ))}
       <li class="w-full"><a href="mailto:info@levafoundation.org" class={navLinkClass}>Contact</a></li>
       <li class="w-full pt-1 text-center">
         <a
           href="https://form.jotform.com/262253513708051"
-          class="inline-block rounded-full bg-cyan px-8 py-2.5 text-sm font-semibold text-ice"
+          class="inline-block whitespace-nowrap rounded-full bg-cyan px-8 py-2.5 text-sm font-semibold text-ice"
           >Join now</a
         >
       </li>
