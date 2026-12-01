@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import Section from "../layout/Section.astro";
 import Container from "../layout/Container.astro";
 import Countdown from "../react/Countdown";
@@ -6,14 +7,13 @@ import AmazonLogo from "../brand/AmazonLogo.astro";
 import WccLogo from "../brand/WccLogo.astro";
 import Button from "../ui/Button.astro";
 import heroDeco from "../../assets/images/hero-deco.svg";
-import heroPoster from "../../assets/images/hero-teaser-poster.jpg";
+import heroPoster from "../../assets/images/hero-highlights-poster.jpg";
 
-// Teaser hosted on R2. The 720p cut backs the autoplaying preview; the
-// 1080p cut only loads once the viewer opens the player.
-const heroPreview =
-  "https://pub-dfe88f38d7c6471bab5ada01af93c688.r2.dev/Tangible_CodingWorldCup2026_Teaser_Small.mp4";
-const heroFull =
-  "https://pub-dfe88f38d7c6471bab5ada01af93c688.r2.dev/Tangible_CodingWorldCup2026_Teaser.mp4";
+// 2026 highlights on YouTube (Tangible's channel). The poster is the video's
+// own thumbnail, stored locally so the hero loads no YouTube code until the
+// viewer presses play; the privacy-enhanced player is created at that point.
+const highlightsVideoId = "Hs6tUI51Mng";
+const highlightsTitle = "Tangible World Coding Cup 2026 highlights";
 
 ---
 
@@ -53,8 +53,8 @@ const heroFull =
         </p>
 
         <div class="mt-7 flex flex-wrap items-center gap-7 landscape:gap-4" data-reveal style="--reveal-delay: 270ms">
-          <Button href="https://form.jotform.com/262253513708051" class="py-4 pr-4 pl-8 leading-[1.5] landscape:py-2.5 landscape:pr-2.5 landscape:pl-6 landscape:text-base">
-            Join the Coding Cup
+          <Button href="/leaderboard" class="py-4 pr-4 pl-8 leading-[1.5] landscape:py-2.5 landscape:pr-2.5 landscape:pl-6 landscape:text-base">
+            View the leaderboard
           </Button>
         </div>
 
@@ -78,20 +78,15 @@ const heroFull =
       </div>
 
       <div class="relative aspect-video overflow-hidden rounded-2xl bg-teal-deep" data-reveal>
-        <!-- Low-resolution preview: muted, looping, decorative. Paused under
-             reduced-motion, where the poster stands in until play is pressed. -->
-        <video
-          id="hero-preview"
+        <Image
+          src={heroPoster}
+          alt=""
+          widths={[640, 960, 1280]}
+          sizes="(max-width: 991px) 92vw, 45vw"
+          loading="eager"
+          fetchpriority="high"
           class="h-full w-full object-cover"
-          src={heroPreview}
-          poster={heroPoster.src}
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-hidden="true"
-          tabindex="-1"></video>
+        />
 
         <div
           class="pointer-events-none absolute inset-0 bg-ink/20"
@@ -103,7 +98,7 @@ const heroFull =
           id="hero-play"
           type="button"
           class="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-0"
-          aria-label="Play the World Coding Cup teaser"
+          aria-label="Play the World Coding Cup 2026 highlights"
         >
           <span
             class="flex h-20 w-20 items-center justify-center rounded-full bg-lime text-ink shadow-[0_0.5rem_1.5rem_rgba(28,28,28,0.35)] motion-safe:transition-transform motion-safe:duration-200 group-hover:motion-safe:scale-105 landscape:h-16 landscape:w-16"
@@ -118,11 +113,11 @@ const heroFull =
   </Container>
 </Section>
 
-<!-- Full-resolution player. Native <dialog> gives Escape-to-close, a focus
-     trap and an inert background for free. -->
+<!-- Video player. Native <dialog> gives Escape-to-close, a focus trap and an
+     inert background for free. -->
 <dialog
   id="hero-dialog"
-  aria-label="World Coding Cup teaser"
+  aria-label="World Coding Cup 2026 highlights"
   class="m-auto w-[min(92vw,80rem)] max-w-none border-0 bg-transparent p-0 backdrop:bg-ink/90 backdrop:backdrop-blur-sm"
 >
   <div class="relative">
@@ -137,60 +132,45 @@ const heroFull =
       </svg>
     </button>
 
-    <video
-      id="hero-dialog-video"
-      class="aspect-video w-full rounded-2xl bg-ink"
-      src={heroFull}
-      poster={heroPoster.src}
-      controls
-      playsinline
-      preload="none"></video>
+    <!-- The YouTube iframe is added on open and removed on close, which
+         also stops playback. -->
+    <div
+      id="hero-dialog-player"
+      class="aspect-video w-full overflow-hidden rounded-2xl bg-ink"
+      data-video-id={highlightsVideoId}
+      data-video-title={highlightsTitle}
+    >
+    </div>
   </div>
 </dialog>
 
 <script>
-  const preview = document.getElementById("hero-preview") as HTMLVideoElement | null;
   const playButton = document.getElementById("hero-play");
   const dialog = document.getElementById("hero-dialog") as HTMLDialogElement | null;
-  const dialogVideo = document.getElementById("hero-dialog-video") as HTMLVideoElement | null;
+  const player = document.getElementById("hero-dialog-player");
   const closeButton = document.getElementById("hero-dialog-close");
 
-  // Autoplay is decorative, so honour a reduced-motion preference by holding
-  // the preview on its poster frame instead.
-  if (preview && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    preview.autoplay = false;
-    preview.pause();
-  }
-
-  if (preview && playButton && dialog && dialogVideo && closeButton) {
-    const previewShouldPlay = () =>
-      !dialog.open && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Browsers pause autoplaying media while the tab is hidden, so pick the
-    // preview back up when the viewer returns to it.
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && previewShouldPlay()) {
-        void preview.play().catch(() => {});
-      }
-    });
+  if (playButton && dialog && player && closeButton) {
+    const { videoId = "", videoTitle = "" } = player.dataset;
 
     const open = () => {
-      preview.pause();
+      const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
+      iframe.title = videoTitle;
+      iframe.className = "h-full w-full border-0";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      player.replaceChildren(iframe);
+
       document.documentElement.classList.add("overflow-hidden");
       dialog.showModal();
-      // The click counts as a user gesture, so sound is allowed here.
-      void dialogVideo.play().catch(() => {
-        /* Leave it to the controls if the browser declines. */
-      });
     };
 
     const reset = () => {
       document.documentElement.classList.remove("overflow-hidden");
-      dialogVideo.pause();
-      dialogVideo.currentTime = 0;
-      if (previewShouldPlay()) {
-        void preview.play().catch(() => {});
-      }
+      player.replaceChildren();
       playButton.focus();
     };
 
@@ -206,7 +186,8 @@ const heroFull =
     });
 
     // <dialog> normally closes itself on Escape, but the built-in close watcher
-    // does not fire in every engine, so drive it explicitly as well.
+    // does not fire in every engine, so drive it explicitly as well. (Escape
+    // pressed inside the YouTube player stays with the player.)
     dialog.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         event.preventDefault();

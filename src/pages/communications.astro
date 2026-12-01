@@ -181,7 +181,7 @@ const sponsorshipDonts = [
             <h2 id="submit-heading">Now tell us what happened.</h2>
             <p>Every local story helps us build the global World Coding Cup story. Share your highlights with Tangible.</p>
             {storySubmissionUrl ? (
-              <Button href={storySubmissionUrl} class="submit-cta" target={storySubmissionFormUrl ? "_blank" : undefined} rel={storySubmissionFormUrl ? "noopener" : undefined}>Share your World Coding Cup story{storySubmissionFormUrl && <span class="sr-only"> (opens in a new tab)</span>}</Button>
+              <Button href={storySubmissionUrl} class="submit-cta" target={storySubmissionFormUrl ? "_blank" : undefined} rel={storySubmissionFormUrl ? "noopener" : undefined}><span class="portrait:hidden">Share your World Coding Cup story</span><span class="hidden portrait:inline">Share your story</span>{storySubmissionFormUrl && <span class="sr-only"> (opens in a new tab)</span>}</Button>
             ) : (
               <><Button disabled aria-describedby="submission-status">Story submissions opening soon</Button><p id="submission-status" class="submit-hint">We’ll add the story submission link here as soon as it is confirmed. Keep your highlights and approved photographs ready.</p></>
             )}
