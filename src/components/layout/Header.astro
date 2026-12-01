@@ -4,11 +4,9 @@ const navLinkClass =
 const homeAnchor = (id: string) =>
   `${Astro.url.pathname === "/" ? "" : "/"}#${id}`;
 
-// Separate pages (not homepage sections), listed after the divider.
-const pageLinks = [
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/communications", label: "Communications" },
-];
+// Separate pages (not homepage sections), listed after the divider. The
+// leaderboard is the call to action in the pill at the end of the bar.
+const pageLinks = [{ href: "/communications", label: "Communications" }];
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) => currentPath === href;
 ---
@@ -46,15 +44,11 @@ const isCurrent = (href: string) => currentPath === href;
       </svg>
     </a>
 
-    <!-- Desktop navigation. With the Leaderboard and Communications links the
-         bar needs about 1180px, so narrower screens use the menu button. -->
-    <nav aria-label="Primary" class="max-[1200px]:hidden">
+    <!-- Desktop navigation -->
+    <nav aria-label="Primary" class="tablet:hidden">
       <ul class="flex list-none items-center gap-1">
-        <li><a href={homeAnchor("race-times")} class={navLinkClass}>When we race</a></li>
+        <li><a href={homeAnchor("race-times")} class={navLinkClass}>Race times</a></li>
         <li><a href={homeAnchor("how-it-works")} class={navLinkClass}>How it works</a></li>
-        <li><a href={homeAnchor("what-you-need")} class={navLinkClass}>What you need</a></li>
-        <li><a href={homeAnchor("things-to-know")} class={navLinkClass}>Things to know</a></li>
-        <li><a href={homeAnchor("get-started")} class={navLinkClass}>Get started</a></li>
         <li aria-hidden="true"><span class="mx-2 inline-block h-[22px] w-px bg-[#E4EBF3]"></span></li>
         {pageLinks.map(({ href, label }) => (
           <li>
@@ -69,9 +63,9 @@ const isCurrent = (href: string) => currentPath === href;
         </li>
         <li>
           <a
-            href="https://form.jotform.com/262253513708051"
+            href="/leaderboard"
             class="ml-2 inline-block whitespace-nowrap rounded-full bg-cyan px-6 py-2.5 text-sm font-semibold text-ice motion-safe:transition-transform motion-safe:duration-200 hover:motion-safe:-translate-y-0.5"
-            >Join now</a
+            >Leaderboard</a
           >
         </li>
       </ul>
@@ -81,7 +75,7 @@ const isCurrent = (href: string) => currentPath === href;
     <button
       id="nav-toggle"
       type="button"
-      class="hidden items-center justify-center rounded-lg p-2 text-ink max-[1200px]:flex"
+      class="hidden items-center justify-center rounded-lg p-2 text-ink tablet:flex"
       aria-expanded="false"
       aria-controls="mobile-nav"
       aria-label="Toggle menu"
@@ -106,11 +100,8 @@ const isCurrent = (href: string) => currentPath === href;
   <!-- Mobile navigation panel -->
   <div id="mobile-nav" class="hidden border-t border-mist bg-ice">
     <ul class="flex list-none flex-col items-center gap-1 px-6 py-4">
-      <li class="w-full"><a href={homeAnchor("race-times")} class={navLinkClass}>When we race</a></li>
+      <li class="w-full"><a href={homeAnchor("race-times")} class={navLinkClass}>Race times</a></li>
       <li class="w-full"><a href={homeAnchor("how-it-works")} class={navLinkClass}>How it works</a></li>
-      <li class="w-full"><a href={homeAnchor("what-you-need")} class={navLinkClass}>What you need</a></li>
-      <li class="w-full"><a href={homeAnchor("things-to-know")} class={navLinkClass}>Things to know</a></li>
-      <li class="w-full"><a href={homeAnchor("get-started")} class={navLinkClass}>Get started</a></li>
       <li class="my-1 h-px w-full bg-mist" aria-hidden="true"></li>
       {pageLinks.map(({ href, label }) => (
         <li class="w-full">
@@ -120,9 +111,9 @@ const isCurrent = (href: string) => currentPath === href;
       <li class="w-full"><a href="mailto:info@levafoundation.org" class={navLinkClass}>Contact</a></li>
       <li class="w-full pt-1 text-center">
         <a
-          href="https://form.jotform.com/262253513708051"
+          href="/leaderboard"
           class="inline-block whitespace-nowrap rounded-full bg-cyan px-8 py-2.5 text-sm font-semibold text-ice"
-          >Join now</a
+          >Leaderboard</a
         >
       </li>
     </ul>
