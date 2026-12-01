@@ -84,7 +84,6 @@ Tailwind emits these media variants sorted by width ascending, which would let `
 ## Interactivity
 
 - **Scroll-reveal** — elements with `data-reveal` fade/rise in via an IntersectionObserver in [BaseLayout.astro](src/layouts/BaseLayout.astro); hidden state only exists under `prefers-reduced-motion: no-preference`.
-- **[Countdown.tsx](src/components/react/Countdown.tsx)** (`client:load`) — live countdown to race day in the hero; renders placeholders until mounted to avoid hydration mismatch.
 - **[StatCounter.tsx](src/components/react/StatCounter.tsx)** (`client:visible`) — count-up animation for the 2025 highlights; server-renders final values, respects reduced motion.
 - **[GalleryMarquee.tsx](src/components/react/GalleryMarquee.tsx)** (`client:visible`) — infinite photo marquee driven by a requestAnimationFrame loop (cruises at 60px/s, eases down to 15px/s on hover and back up on unhover with an exponential inertia curve, τ≈0.5s); falls back to a native scrollable row under reduced motion.
 

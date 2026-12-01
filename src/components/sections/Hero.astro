@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import Section from "../layout/Section.astro";
 import Container from "../layout/Container.astro";
-import Countdown from "../react/Countdown";
 import AmazonLogo from "../brand/AmazonLogo.astro";
 import WccLogo from "../brand/WccLogo.astro";
 import Button from "../ui/Button.astro";
@@ -47,9 +46,9 @@ const highlightsTitle = "Tangible World Coding Cup 2026 highlights";
           data-reveal
           style="--reveal-delay: 180ms"
         >
-          On 5 November 2026, learners around the world take on the Speed Stars challenge — building
+          On 5 November 2026, learners around the world took on the Speed Stars challenge — building
           code with Tangible pieces, testing it in the Tournament App and racing against teams in
-          other countries.
+          other countries. See how every team did on the leaderboard.
         </p>
 
         <div class="mt-7 flex flex-wrap items-center gap-7 landscape:gap-4" data-reveal style="--reveal-delay: 270ms">
@@ -58,18 +57,7 @@ const highlightsTitle = "Tangible World Coding Cup 2026 highlights";
           </Button>
         </div>
 
-        <div class="mt-7" data-reveal style="--reveal-delay: 315ms">
-          <Countdown client:load />
-        </div>
-
-        <p class="mt-6 max-w-[38rem] leading-[1.5] text-white/85" data-reveal style="--reveal-delay: 360ms">
-          <strong>In South Africa?</strong> Teams qualify through the Tangible National Championships.
-          <a href="mailto:info@levafoundation.org" class="font-semibold text-lime underline"
-            >Find out more</a
-          >
-        </p>
-
-        <div class="mt-6 flex items-center gap-2.5 landscape:mt-5" data-reveal style="--reveal-delay: 450ms">
+        <div class="mt-8 flex items-center gap-2.5 landscape:mt-6" data-reveal style="--reveal-delay: 360ms">
           <p class="text-xs leading-[1.2] font-semibold tracking-[0.0875rem] text-white/75 uppercase">
             Sponsored by
           </p>
